@@ -1,0 +1,11 @@
+date,description,amount,category,invoice_reference
+2025-03-01,Misspelled travel,10,travle,
+2025-03-01,Misspelled equipment,10,Equipmnt,
+2025-03-01,Misspelled software,10,sofware,
+2025-03-01,Spaces instead of underscore,10,Office Supplies,
+2025-03-01,Upper case,10,TRAINING,
+2025-03-01,Abbreviation,10,equip,
+2025-03-01,Unknown conferences,10,conferences,
+2025-03-01,Unknown marketing,10,marketing,
+2025-03-01,Unknown entertainment,10,entertainment,
+2025-03-01,Blank category,10,,

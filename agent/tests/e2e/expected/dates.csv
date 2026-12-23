@@ -1,0 +1,17 @@
+status,date,amount,category,reasons
+approved,2025-04-03,10,meals,
+approved,2025-03-15,10,meals,
+approved,2025-03-15,10,meals,
+approved,2025-04-03,10,meals,
+approved,2025-03-15,10,meals,
+approved,2025-04-03,10,meals,
+rejected,02/30/2025,10,meals,date is invalid
+rejected,2025-02-30,10,meals,date is invalid
+rejected,13/13/2025,10,meals,date is invalid
+rejected,2099-01-15,10,meals,date cannot be in the future
+rejected,2099-01-15,10,meals,date cannot be in the future
+rejected,,10,meals,date is invalid
+rejected,March 5,10,meals,date is invalid
+approved,2025-03-05,10,meals,
+approved,2025-03-07,10,meals,
+approved,2025-03-09,10,meals,

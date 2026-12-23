@@ -79,6 +79,10 @@ class Report:
         self._source_file = source_file
         self._rows: list[ExpenseRow] = []
 
+    @property
+    def rows(self) -> list[ExpenseRow]:
+        return list(self._rows)
+
     def add(self, rows: Iterable[ExpenseRow]) -> None:
         """Take over a finished batch, all of it or nothing."""
         batch = list(rows)

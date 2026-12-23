@@ -1,0 +1,16 @@
+status,date,amount,category,reasons
+rejected,2025-03-01,-45.00,meals,amount must be a positive number
+approved,2025-03-01,1234.56,meals,
+rejected,2025-03-01,1234.56,meals,invoice_reference is required
+approved,2025-03-01,1.234,meals,
+approved,2025-03-01,20,meals,
+rejected,2025-03-01,,meals,amount must be a positive number
+rejected,2025-03-01,,meals,amount must be a positive number
+rejected,2025-03-01,,meals,amount must be a positive number
+rejected,2025-03-01,-45.00,meals,amount must be a positive number
+approved,2025-03-01,1234.56,meals,
+approved,2025-03-01,1200,meals,
+approved,2025-03-01,12.50,meals,
+rejected,2025-03-01,0,meals,amount must be a positive number
+approved,2025-03-01,50.00,meals,
+rejected,2025-03-01,50.01,meals,invoice_reference is required

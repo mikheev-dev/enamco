@@ -23,8 +23,11 @@ build-backend = "uv_build"
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = "-m 'not integration' --strict-markers"
-markers = ["integration: needs the real API server running on localhost:8080"]
+addopts = "-m 'not integration and not e2e' --strict-markers"
+markers = [
+    "integration: needs the real API server running on localhost:8080",
+    "e2e: evaluation with the real Claude and API server; costs tokens",
+]
 
 [tool.ruff]
 line-length = 100

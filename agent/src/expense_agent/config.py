@@ -1,5 +1,7 @@
 """Settings from the environment (or `.env`) and fixed limits."""
 
+from pathlib import Path
+
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -9,6 +11,8 @@ MAX_CONCURRENCY = 5
 MAX_REQUESTS_PER_SECOND = 10
 MAX_FIELD_LENGTH = 30
 MAX_TURNS = 10
+POLL_SECONDS = 3
+MAX_FILE_ATTEMPTS = 3
 
 
 class Settings(BaseSettings):
@@ -20,3 +24,6 @@ class Settings(BaseSettings):
     loop_model: str = "claude-haiku-5-5"
     normalizer_model: str = "claude-haiku-5-5"
     api_server_url: str = "http://localhost:8080"
+    # Relative to `agent/` for local runs; the Dockerfile sets the container's paths.
+    drop_zone_dir: Path = Path("../drop-zone")
+    output_dir: Path = Path("../output")

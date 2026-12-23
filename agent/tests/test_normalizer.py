@@ -16,7 +16,7 @@ from fakes import (
 
 from expense_agent.llm_client import LlmClient, LlmError
 from expense_agent.models import ExpenseRow, NormalizedExpense, RawExpense
-from expense_agent.normalizer import LocalError, Normalizer
+from expense_agent.normalizer import SYSTEM_PROMPT, LocalError, Normalizer
 
 
 def row(number: int = 1, **fields: str) -> ExpenseRow:
@@ -288,7 +288,7 @@ async def test_api_failure_is_not_a_row_error():
     ("source", "answer"),
     [
         ("$1,200", "1.200"),
-        ("$1.234", "1.234"),
+        ("$1.234", "1234"),
         ("\u201345.00", "45.00"),
         ("\u201445.00", "45.00"),
         ("\uff0d45.00", "45.00"),
@@ -356,6 +356,120 @@ async def test_a_date_made_of_the_source_numbers_is_used(source: str, answer: st
 
 @pytest.mark.parametrize("source", ["03 04 2025", "03/04/2025 10:00", "03/04/2025 10:00:59"])
 async def test_ambiguous_date_with_spaces_or_a_time_is_still_day_first(source: str):
+    result = await outcome({"date": source}, date="2025-03-04")
+
+    assert result.date == "2025-04-03"
+
+
+@pytest.mark.parametrize(
+    ("source", "answer"),
+    [
+        ("13/05/2025", "2025-06-13"),
+        ("13/05/2025", "2024-05-13"),
+        ("2025/03/04", "2025-04-03"),
+        ("2025.3.4", "2025-04-03"),
+        ("03/2025", "2025-03-03"),
+        ("15/15/2025", "2025-03-15"),
+        ("03/15/25", "1925-03-15"),
+    ],
+)
+async def test_a_numeric_date_must_supply_day_month_and_year(source: str, answer: str):
+    result = await outcome({"date": source}, date=answer)
+
+    assert result.date == source
+
+
+@pytest.mark.parametrize(
+    ("source", "answer"),
+    [
+        ("13/05/2025", "2025-05-13"),
+        ("15 / 03 / 2025", "2025-03-15"),
+        ("2025/3/18 10:00", "2025-03-18"),
+        ("2025-03-18T10:00:00Z", "2025-03-18"),
+    ],
+)
+async def test_a_numeric_date_with_all_three_parts_is_used(source: str, answer: str):
+    result = await outcome({"date": source}, date=answer)
+
+    assert result.date == answer
+
+
+@pytest.mark.parametrize(
+    ("source", "answer"),
+    [
+        ("$1.234", "1.234"),
+        ("$1,234", "1234"),
+        ("12,5 EUR", "12.5"),
+        ("12,3456 EUR", "12.3456"),
+        ("1.234,567 EUR", "1234.567"),
+        ("$1,234.567", "1234.567"),
+        ("$1,234,567", "1234567"),
+        ("1.234.567 EUR", "1234567"),
+    ],
+)
+async def test_separators_are_read_like_in_a_plain_number(source: str, answer: str):
+    result = await outcome({"amount": source}, amount=answer)
+
+    assert result.amount == Decimal(answer)
+
+
+def test_the_prompt_states_how_separators_are_read():
+    assert 'a single "." is always the decimal point' in SYSTEM_PROMPT
+
+
+@pytest.mark.parametrize(
+    ("source", "iso"),
+    [("03/04/25", "2025-04-03"), ("3.4.99", "2099-04-03"), ("03 04 25 10:00", "2025-04-03")],
+)
+async def test_a_two_digit_year_is_read_day_first_in_this_century(
+    source: str, iso: str, caplog: pytest.LogCaptureFixture
+):
+    with caplog.at_level(logging.WARNING):
+        result = await outcome({"date": source}, date="1925-03-04")
+
+    assert result.date == iso
+    assert "ambiguous" in caplog.text
+
+
+async def test_a_three_digit_year_is_not_guessed():
+    result = await outcome({"date": "03/04/025"}, date="2025-04-03")
+
+    assert result.date == "03/04/025"
+
+
+def test_the_prompt_states_when_a_comma_is_a_decimal_point():
+    assert 'a single "," is a decimal point' in SYSTEM_PROMPT
+
+
+@pytest.mark.parametrize(
+    ("source", "answer"),
+    [
+        ("13/05/2025 10:00 PM", "2025-06-13"),
+        ("2025/03/04 10:00 AM", "2025-04-03"),
+        ("Tue 13/05/2025", "2025-06-13"),
+        ("03/04/2025 (Tue)", "2025-03-04"),
+        ("paid 03/04/2025", "2025-03-04"),
+    ],
+)
+async def test_other_words_around_a_numeric_date_do_not_weaken_the_check(source: str, answer: str):
+    result = await outcome({"date": source}, date=answer)
+
+    assert result.date == source
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "03/04/2025 10:00 AM",
+        "Tue 03/04/2025",
+        "Tuesday, 03/04/2025",
+        "03/04/2025 10:00:00Z",
+        "03/04/2025 10:00:00.000",
+        "03/04/2025 10:00 +01:00",
+        "03/04/2025T10:00",
+    ],
+)
+async def test_ambiguous_date_from_a_spreadsheet_export_is_day_first(source: str):
     result = await outcome({"date": source}, date="2025-03-04")
 
     assert result.date == "2025-04-03"

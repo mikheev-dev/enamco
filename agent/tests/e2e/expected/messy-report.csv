@@ -1,0 +1,11 @@
+status,date,amount,category,reasons
+approved,2025-03-15,89.50,meals,
+approved,2025-03-16,45.00,travel,
+approved,2025-03-17,129.99,equipment,
+approved,2025-03-18,150.00,software,
+rejected,2025-03-19,75.00,office_supplies,description is required
+approved,2025-03-20,62.50,meals,
+approved,2025-03-21,199.00,training,
+approved,2025-03-22,28.00,other,
+rejected,2025-03-23,84.99,office_supplies,invoice_reference is required
+approved,2025-03-24,450.00,travel,

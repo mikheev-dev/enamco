@@ -1,0 +1,16 @@
+date,description,amount,category,invoice_reference
+2025-03-01,Accounting negative,(45.00),meals,INV-1
+2025-03-01,Thousands with invoice,"1,234.56",meals,INV-2
+2025-03-01,Thousands without invoice,"1,234.56",meals,
+2025-03-01,Three decimals,$1.234,meals,
+2025-03-01,Currency code,USD 20,meals,
+2025-03-01,Blank amount,,meals,
+2025-03-01,Amount in words,twelve,meals,
+2025-03-01,Not available,N/A,meals,
+2025-03-01,Negative with symbol,-$45.00,meals,
+2025-03-01,European separators,"1.234,56 EUR",meals,INV-3
+2025-03-01,Thousands and symbol,"$1,200",meals,INV-4
+2025-03-01,Decimal comma,"€12,50",meals,
+2025-03-01,Zero,0,meals,
+2025-03-01,Exactly fifty,50.00,meals,
+2025-03-01,Just over fifty,$50.01,meals,

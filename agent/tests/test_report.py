@@ -275,3 +275,13 @@ def test_blank_description_is_named_in_issues_and_a_dash_in_the_table():
 
     assert "- **#1 - (no description) ($75.00):** no description" in text
     assert "| 1 | 2025-03-19 | - | $75.00 |" in text
+
+
+def test_finished_rows_can_be_read_in_report_order_without_changing_the_report():
+    report = Report("file.csv")
+    rows = [row(1), row(2)]
+    report.add(rows)
+
+    report.rows.clear()
+
+    assert report.rows == rows

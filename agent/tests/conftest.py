@@ -4,8 +4,13 @@ from expense_agent.config import Settings
 
 
 @pytest.fixture(autouse=True)
-def isolate_settings(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Tests must never read the developer's `.env` or shell configuration."""
+def isolate_settings(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests must never read the developer's `.env` or shell configuration.
+
+    The evaluation is the exception: it calls the real Claude.
+    """
+    if request.node.get_closest_marker("e2e"):
+        return
     monkeypatch.setitem(Settings.model_config, "env_file", None)
-    for name in ("ANTHROPIC_API_KEY", "LOOP_MODEL", "NORMALIZER_MODEL", "API_SERVER_URL"):
-        monkeypatch.delenv(name, raising=False)
+    for name in Settings.model_fields:
+        monkeypatch.delenv(name.upper(), raising=False)

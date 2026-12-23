@@ -1,0 +1,11 @@
+status,date,amount,category,reasons
+approved,2025-03-01,10,travel,
+approved,2025-03-01,10,equipment,
+approved,2025-03-01,10,software,
+approved,2025-03-01,10,office_supplies,
+approved,2025-03-01,10,training,
+approved,2025-03-01,10,equipment,
+rejected,2025-03-01,10,conferences,invalid category 'conferences'
+rejected,2025-03-01,10,marketing,invalid category 'marketing'
+rejected,2025-03-01,10,entertainment,invalid category 'entertainment'
+rejected,2025-03-01,10,,invalid category ''

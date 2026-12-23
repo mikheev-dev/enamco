@@ -1,4 +1,7 @@
+import asyncio
 import logging
+import os
+import signal
 from contextlib import nullcontext
 from pathlib import Path
 
@@ -91,3 +94,63 @@ def test_both_arguments_are_required(capsys: pytest.CaptureFixture[str]):
         cli.main(["trip.csv"])
 
     assert "--output-dir" in capsys.readouterr().err
+
+
+def test_output_dir_without_a_file_is_refused(capsys: pytest.CaptureFixture[str]):
+    with pytest.raises(SystemExit):
+        cli.main(["--output-dir", "out"])
+
+    assert "--output-dir" in capsys.readouterr().err
+
+
+@pytest.fixture
+def folders(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
+    drop_zone, out = tmp_path / "drop-zone", tmp_path / "output"
+    drop_zone.mkdir()
+    monkeypatch.setenv("DROP_ZONE_DIR", str(drop_zone))
+    monkeypatch.setenv("OUTPUT_DIR", str(out))
+    monkeypatch.setattr(cli, "POLL_SECONDS", 0.01)
+    return drop_zone, out
+
+
+@pytest.mark.parametrize("signum", [signal.SIGTERM, signal.SIGINT])
+def test_a_signal_stops_the_service_without_a_partial_report(
+    fakes, folders: tuple[Path, Path], signum: signal.Signals
+):
+    drop_zone, out = folders
+    csv_file(drop_zone)
+
+    async def hang(**_: object):
+        os.kill(os.getpid(), signum)
+        await asyncio.Event().wait()
+
+    fakes[0].messages.create = hang
+
+    assert cli.main([]) == 0
+    assert list(out.glob("*")) == []
+
+
+def test_the_service_processes_files_with_one_client_each(
+    fakes, folders: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+):
+    drop_zone, out = folders
+    for name in ("a.csv", "b.csv"):
+        (drop_zone / name).write_text(CSV, encoding="utf-8")
+    clients = []
+    monkeypatch.setattr(
+        cli.anthropic,
+        "AsyncAnthropic",
+        lambda **_: clients.append(None) or nullcontext(fakes[0]),
+    )
+
+    def play(request: dict):
+        reply = play_the_three_tools(request)
+        if (out / "a-report.md").exists() and reply.content[0].name == "next_batch":
+            asyncio.get_running_loop().call_later(0.1, os.kill, os.getpid(), signal.SIGTERM)
+        return reply
+
+    fakes[0]._reply = play
+
+    assert cli.main([]) == 0
+    assert sorted(p.name for p in out.iterdir()) == ["a-report.md", "b-report.md"]
+    assert len(clients) == 1

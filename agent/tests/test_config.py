@@ -15,6 +15,8 @@ def test_defaults_apply_when_only_the_key_is_set(monkeypatch: pytest.MonkeyPatch
     assert settings.loop_model == "claude-haiku-5-5"
     assert settings.normalizer_model == "claude-haiku-5-5"
     assert settings.api_server_url == "http://localhost:8080"
+    assert settings.drop_zone_dir == Path("../drop-zone")
+    assert settings.output_dir == Path("../output")
 
 
 def test_key_is_not_revealed_by_repr(monkeypatch: pytest.MonkeyPatch):
@@ -68,3 +70,18 @@ def test_limits():
     assert config.MAX_REQUESTS_PER_SECOND == 10
     assert config.MAX_FIELD_LENGTH == 30
     assert config.MAX_TURNS == 10
+    assert config.MAX_FILE_ATTEMPTS == 3
+    assert config.POLL_SECONDS == 3
+
+
+def test_directories_come_from_the_environment(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    monkeypatch.setenv("DROP_ZONE_DIR", "/app/drop-zone")
+    monkeypatch.setenv("OUTPUT_DIR", "/app/output")
+
+    settings = Settings()
+
+    assert (settings.drop_zone_dir, settings.output_dir) == (
+        Path("/app/drop-zone"),
+        Path("/app/output"),
+    )
