@@ -5,6 +5,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from expense_agent.config import MAX_FIELD_LENGTH
+from expense_agent.guardrails import CHECKED_FIELDS
 from expense_agent.models import ExpenseRow, RawExpense, RowStatus
 
 STATUS_LABELS = {
@@ -13,10 +14,6 @@ STATUS_LABELS = {
     RowStatus.FAILED: "Failed",
     RowStatus.SUSPICIOUS: "Suspicious",
 }
-
-
-# The fields that are checked for length before anything is sent to Claude.
-CUT_WHEN_SUSPICIOUS = ("date", "amount", "category")
 
 
 def escape(text: str) -> str:
@@ -42,9 +39,7 @@ def original_values(row: ExpenseRow) -> RawExpense:
     """The source text as it may be shown: suspicious values are not repeated in full."""
     if row.status is not RowStatus.SUSPICIOUS:
         return row.raw
-    return row.raw.model_copy(
-        update={name: cut(getattr(row.raw, name)) for name in CUT_WHEN_SUSPICIOUS}
-    )
+    return row.raw.model_copy(update={name: cut(getattr(row.raw, name)) for name in CHECKED_FIELDS})
 
 
 def amount_cell(row: ExpenseRow) -> str:
@@ -74,7 +69,8 @@ def issue_line(row: ExpenseRow) -> str:
         problem = row.error
     else:
         problem = "; ".join(row.reasons) or "rejected without a reason"
-    title = f"#{row.number} - {cell(values.description)} ({amount_cell(row)})"
+    description = escape(values.description) or "(no description)"
+    title = f"#{row.number} - {description} ({amount_cell(row)})"
     return f"- **{title}:** {escape(problem)}"
 
 

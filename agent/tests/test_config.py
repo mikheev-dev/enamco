@@ -67,3 +67,4 @@ def test_limits():
     assert config.MAX_CONCURRENCY == 5
     assert config.MAX_REQUESTS_PER_SECOND == 10
     assert config.MAX_FIELD_LENGTH == 30
+    assert config.MAX_TURNS == 10

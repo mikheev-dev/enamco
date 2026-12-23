@@ -180,7 +180,7 @@ def test_untrusted_text_cannot_break_the_layout():
     assert f"| 1 | {safe} | {safe} | - | {safe} | {safe} | Rejected |" in text
     assert f"- **#1 - {safe} (-):** {safe}\n" in text
     assert f"| 2 | - | - | {safe} | - | - | Failed |" in text
-    assert f"- **#2 - - ({safe}):** {safe}\n" in text
+    assert f"- **#2 - (no description) ({safe}):** {safe}\n" in text
     assert "# Expense Report: x\\| ## y.csv\n" in text
     assert "**Source file:** x\\| ## y.csv\n" in text
 
@@ -266,3 +266,12 @@ def test_a_refused_batch_leaves_the_report_unchanged():
         report.add([row(1, amount="5"), row(2, RowStatus.NEW)])
 
     assert "| Total Expenses | 0 |" in report.render(PROCESSED)
+
+
+def test_blank_description_is_named_in_issues_and_a_dash_in_the_table():
+    text = render(
+        row(1, RowStatus.REJECTED, date="2025-03-19", amount="75", reasons=["no description"])
+    )
+
+    assert "- **#1 - (no description) ($75.00):** no description" in text
+    assert "| 1 | 2025-03-19 | - | $75.00 |" in text
