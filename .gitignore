@@ -1,0 +1,7 @@
+.env
+drop-zone/*.csv
+output/*.md
+scoring/last-evaluation.md
+*.zip
+.claude/
+CANDIDATE_EMAIL.md
